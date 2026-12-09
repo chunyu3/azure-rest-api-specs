@@ -1,13 +1,10 @@
-import { extractInputs } from "../context.ts";
+import type { GitHubScriptArgs } from "@azure-tools/github-core/github";
+import { extractInputs } from "@azure-tools/github-core/context";
 
 /**
  * Verify package name approval status and report as a commit status on the PR.
  */
-export default async function statusCheck({
-  github,
-  context,
-  core,
-}: import("@actions/github-script").AsyncFunctionArguments) {
+export default async function statusCheck({ github, context, core }: GitHubScriptArgs) {
   const { owner, repo, issue_number } = await extractInputs(github, context, core);
   const { data: pr } = await github.rest.pulls.get({
     owner,
