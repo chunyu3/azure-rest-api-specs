@@ -14,3 +14,7 @@ suppressions:
       breaking-changes:
         - Parameter location of model TrackedResource is now required
         - Parameter location of model WebPubSubResource is now required
+  azure-sdk-for-go:
+    - package: sdk/resourcemanager/webpubsub/armwebpubsub"
+      breaking-changes:
+        - Field `Family`, `Tier` of struct `ResourceSKU` has been removed
