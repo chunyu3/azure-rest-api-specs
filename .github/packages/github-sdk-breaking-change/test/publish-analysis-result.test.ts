@@ -39,6 +39,7 @@ beforeEach(async () => {
             breakingChange: "Model changed",
             category: "spec change",
             suggestedFix: "Restore the old shape",
+            typespecCode: "model Widget {}",
             originBreaks: ["model-change"],
             suppressionStatus: "none",
           },
@@ -76,7 +77,7 @@ describe("buildAnalysisReport", () => {
 
       expect(report).not.toContain("model-change");
       expect(report).not.toContain("Model changed");
-      expect(report).toContain("| property-change | Property changed | spec change |  |");
+      expect(report).toContain("| property-change | Property changed | spec change |  |  |");
       expect(report).not.toContain("No SDK breaking changes detected.");
       expect(result.projects).toEqual(analysisResult.projects);
     },
@@ -90,7 +91,7 @@ describe("buildAnalysisReport", () => {
 
     const { report } = await buildAnalysisReport(resultFilePath);
 
-    expect(report).toContain("| - | No SDK breaking changes detected. | - | - |");
+    expect(report).toContain("| - | No SDK breaking changes detected. | - | - | - |");
     expect(report).not.toContain("Model changed");
     expect(report).not.toContain("Property changed");
   });
@@ -117,7 +118,9 @@ describe("buildAnalysisReport", () => {
       expect(result.projects).toEqual(analysisResult.projects);
       expect(report).toContain(`Analysis skipped or failed. Analysis status: ${analysisStatus}`);
       expect(report).not.toContain("No SDK breaking changes detected.");
-      expect(report).not.toContain("| ID | Breaking change | Category | Suggested fix |");
+      expect(report).not.toContain(
+        "| ID | Breaking change | Category | Typespec code | Suggested fix |",
+      );
     },
   );
 
@@ -130,8 +133,8 @@ describe("buildAnalysisReport", () => {
 
     const { report } = await buildAnalysisReport(resultFilePath);
 
-    expect(report).toContain("| ID | Breaking change | Category | Suggested fix |");
-    expect(report).toContain("| - | No SDK breaking changes detected. | - | - |");
+    expect(report).toContain("| ID | Breaking change | Category | Typespec code | Suggested fix |");
+    expect(report).toContain("| - | No SDK breaking changes detected. | - | - | - |");
     expect(report).not.toContain("Analysis skipped or failed.");
   });
 
@@ -160,11 +163,25 @@ describe("buildAnalysisReport", () => {
     expect(result.report).toContain(
       `[View SDK Breaking Change Analysis Details](${analysisWorkflowUrl}#armwidget-breaking-change)`,
     );
-    expect(result.report).toContain("| ID | Breaking change | Category | Suggested fix |");
     expect(result.report).toContain(
-      "| model-change | Model changed | spec change | Restore the old shape |",
+      "| ID | Breaking change | Category | Typespec code | Suggested fix |",
     );
-    expect(result.report).toContain("| property-change | Property changed | spec change |  |");
+    expect(result.report).toContain(
+      "| model-change | Model changed | spec change | model Widget {} | Restore the old shape |",
+    );
+    expect(result.report).toContain("| property-change | Property changed | spec change |  |  |");
+  });
+
+  it("escapes TypeSpec code without introducing extra table cells or rows", async () => {
+    analysisResult.projects[0].breakingChanges[0].typespecCode =
+      'model Widget {\n  value: string | "<removed>";\n}';
+    await writeFile(resultFilePath, JSON.stringify(analysisResult));
+
+    const { report } = await buildAnalysisReport(resultFilePath);
+
+    expect(report).toContain(
+      '| model-change | Model changed | spec change | model Widget {   value: string &#124; "&lt;removed&gt;"; } | Restore the old shape |',
+    );
   });
 });
 
@@ -208,6 +225,9 @@ describe("publishAnalysisResult", () => {
       `## SDK Breaking Change Analysis for Go\n\n**Analyzed commit:** \`${analyzedSha}\``,
     );
     expect(comment.body).toContain(`<!-- sdk-breaking-change-head-sha: ${analyzedSha} -->`);
+    expect(comment.body).toContain(
+      "| model-change | Model changed | spec change | model Widget {} | Restore the old shape |",
+    );
     expect(core.setOutput).toHaveBeenCalledWith("issue_number", 42);
     expect(core.setOutput).toHaveBeenCalledWith("head_sha", analyzedSha);
   });
