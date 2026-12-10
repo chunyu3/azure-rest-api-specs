@@ -248,6 +248,7 @@ export async function analyzeSdkProjects({
             breakingChange: string;
             category: string;
             resolution?: string;
+            typespecCode?: string;
             originBreaks: string[];
             suppressionStatus: "none" | "suppressed" | "partiallySuppressed";
           };
@@ -257,6 +258,7 @@ export async function analyzeSdkProjects({
             category: typedChange.category,
             suggestedFix: typedChange.resolution ?? "",
             originBreaks: typedChange.originBreaks,
+            typespecCode: typedChange.typespecCode,
             suppressionStatus: typedChange.suppressionStatus,
           };
         }) ?? [];
