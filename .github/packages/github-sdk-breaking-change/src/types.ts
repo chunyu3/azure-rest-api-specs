@@ -74,7 +74,7 @@ export const MitigationResultSchema = z.object({
   headSha: z.string().regex(/^[0-9a-f]{40}$/i),
   sdkLanguage: z.string().min(1),
   mitigationWorkflowUrl: z.string().url(),
-  status: z.enum(["success", "failure"]),
+  status: z.enum(["success", "failure", "skipped"]),
   customizationCode: z.string(),
   projects: z.array(
     z.object({
@@ -83,7 +83,7 @@ export const MitigationResultSchema = z.object({
       breakingChanges: z.array(MitigatedChangeSchema),
     }),
   ),
-  errorMessage: z.string().min(1).optional(),
+  message: z.string().min(1).optional(),
 });
 
 export type MitigationResult = z.infer<typeof MitigationResultSchema>;
