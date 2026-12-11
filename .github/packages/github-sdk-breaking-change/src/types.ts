@@ -41,7 +41,6 @@ export const AnalysisResultSchema = z.object({
             breakingChange: z.string(),
             category: z.string(),
             suggestedFix: z.string(),
-            typespecCode: z.string().optional(),
             originBreaks: z.array(z.string()).min(1),
             suppressionStatus: z.enum(["none", "suppressed", "partiallySuppressed"]),
           }),
