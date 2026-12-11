@@ -25,10 +25,9 @@ export async function buildAnalysisReport(resultFilePath: string): Promise<{
           escapeMarkdown(change.id),
           escapeMarkdown(change.breakingChange),
           escapeMarkdown(change.category),
-          escapeMarkdown(change.typespecCode ?? ""),
           escapeMarkdown(change.suggestedFix),
         ])
-      : [["-", "No SDK breaking changes detected.", "-", "-", "-"]];
+      : [["-", "No SDK breaking changes detected.", "-", "-"]];
 
     const projectReport = [
       `**Typespec Project:** ${project.typespecProject}`,
@@ -36,7 +35,7 @@ export async function buildAnalysisReport(resultFilePath: string): Promise<{
       `**SDK Package:** ${project.sdkPackage}`,
       "",
       project.analysisStatus === "success"
-        ? table([["ID", "Breaking change", "Category", "Typespec code", "Suggested fix"], ...tableRows])
+        ? table([["ID", "Breaking change", "Category", "Suggested fix"], ...tableRows])
         : `Analysis skipped or failed. Analysis status: ${project.analysisStatus}`,
     ];
     const breakingChangeSummaryUrl = [
