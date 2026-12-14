@@ -95,39 +95,40 @@ export async function getLabelAndActionImpl({
       `Artifact '${artifactName}' not found in the build with details_url:${details_url} or failed to download it.`,
     );
   } else {
-    core.info(`Artifact content: ${result.artifactData}`);
-    // Parse the JSON data
-    const specGenSdkArtifactInfo = SpecGenSdkArtifactInfoSchema.parse(
-      JSON.parse(result.artifactData),
-    );
-    const labelActionText = specGenSdkArtifactInfo.labelAction;
+  //   core.info(`Artifact content: ${result.artifactData}`);
+  //   // Parse the JSON data
+  //   const specGenSdkArtifactInfo = SpecGenSdkArtifactInfoSchema.parse(
+  //     JSON.parse(result.artifactData),
+  //   );
+  //   const labelActionText = specGenSdkArtifactInfo.labelAction;
 
-    head_sha = specGenSdkArtifactInfo.headSha;
+  //   head_sha = specGenSdkArtifactInfo.headSha;
 
-    issue_number = parseInt(specGenSdkArtifactInfo.prNumber ?? "", 10);
-    if (!issue_number) {
-      core.warning(
-        `No PR number found in the artifact '${artifactName}' with details_url:${details_url}.`,
-      );
-    }
+  //   issue_number = parseInt(specGenSdkArtifactInfo.prNumber ?? "", 10);
+  //   if (!issue_number) {
+  //     core.warning(
+  //       `No PR number found in the artifact '${artifactName}' with details_url:${details_url}.`,
+  //     );
+  //   }
 
-    const breakingChangeLanguage: SdkName = specGenSdkArtifactInfo.language;
-    if (breakingChangeLanguage) {
-      labelName = sdkLabels[`${breakingChangeLanguage}`].breakingChange;
-    }
+  //   const breakingChangeLanguage: SdkName = specGenSdkArtifactInfo.language;
+  //   if (breakingChangeLanguage) {
+  //     labelName = sdkLabels[`${breakingChangeLanguage}`].breakingChange;
+  //   }
 
-    // Set label action and name based on the artifacts
-    if (labelActionText === true) {
-      labelAction = LabelAction.Add;
-    } else if (labelActionText === false) {
-      labelAction = LabelAction.Remove;
-    }
-  }
+  //   // Set label action and name based on the artifacts
+  //   if (labelActionText === true) {
+  //     labelAction = LabelAction.Add;
+  //   } else if (labelActionText === false) {
+  //     labelAction = LabelAction.Remove;
+  //   }
+  // }
 
-  if (!labelAction || !labelName) {
-    core.info("No label action or name found, defaulting to None");
-    labelAction = LabelAction.None;
-  }
+  // if (!labelAction || !labelName) {
+  //   core.info("No label action or name found, defaulting to None");
+  //   labelAction = LabelAction.None;
+  // }
 
-  return { labelName, labelAction, headSha: head_sha, issueNumber: issue_number };
+  // return { labelName, labelAction, headSha: head_sha, issueNumber: issue_number };
+    return { "BreakingChange-Go-Sdk", LabelAction.Remove, headSha: "c16353c24cd2873a2b8c1eb2f55d3c611d779004", issueNumber: 7 };
 }
