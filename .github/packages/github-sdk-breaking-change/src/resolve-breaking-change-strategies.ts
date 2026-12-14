@@ -81,6 +81,8 @@ export async function resolveBreakingChangeStrategies({
         ],
         { timeout: 300_000 },
       );
+      await core.summary
+    .addRaw(stdout).write();
       const proposed = DecisionsSchema.parse(JSON.parse(stdout));
       if (proposed.length !== changes.length) {
         throw new Error("Strategy analysis returned an incomplete finding set.");
