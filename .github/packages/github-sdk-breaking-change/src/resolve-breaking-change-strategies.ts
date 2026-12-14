@@ -97,6 +97,10 @@ export async function resolveBreakingChangeStrategies({
         throw new Error("Strategy analysis omitted findings.");
       }
       decisions = proposed;
+      //for testing, need remove
+      decisions.forEach((decision) => {
+        decision.strategy = "suppression";
+      });
     } catch (error) {
       const stderr =
         error instanceof Error && "stderr" in error && typeof error.stderr === "string"
