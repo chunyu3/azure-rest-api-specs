@@ -67,6 +67,11 @@ const MitigatedChangeSchema = z.object({
   resolutionStrategy: z.enum(["suppression", "mitigation"]).optional(),
   resolutionReason: z.string().min(1).optional(),
   typespecChangesSummary: z.array(z.string()).optional(),
+  resolutionCommitSha: z
+    .string()
+    .regex(/^[0-9a-f]{40}$/i)
+    .optional(),
+  status: z.enum(["none", "suppressed", "mitigated", "mitigationProposed"]),
 });
 
 export type MitigatedChange = z.infer<typeof MitigatedChangeSchema>;
@@ -79,6 +84,16 @@ export const MitigationResultSchema = z.object({
   mitigationWorkflowUrl: z.string().url(),
   status: z.enum(["success", "failure", "skipped"]),
   customizationCode: z.string(),
+  suppression: z
+    .object({
+      status: z.enum(["success", "skipped", "failure"]),
+      commitSha: z
+        .string()
+        .regex(/^[0-9a-f]{40}$/i)
+        .optional(),
+      errorMessage: z.string().optional(),
+    })
+    .optional(),
   projects: z.array(
     z.object({
       typespecProject: z.string().min(1),
