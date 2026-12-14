@@ -12,7 +12,7 @@ const DecisionsSchema = z.array(
   z.object({
     typespecProject: z.string(),
     id: z.string(),
-    strategy: z.enum(["suppression", "mitigation", "none"]),
+    strategy: z.enum(["suppression", "mitigation", "proposalMitigation", "", "none"]),
     reason: z.string().min(1),
   }),
 );
