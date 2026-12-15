@@ -33,6 +33,7 @@ export const AnalysisResultSchema = z.object({
       .object({
         typespecProject: z.string().min(1),
         sdkPackage: z.string(),
+        sdkPackageName: z.string().min(1).optional(),
         analysisStatus: z.enum(["success", "failure", "skipped"]),
         breakingChanges: z.array(
           z.object({
@@ -41,7 +42,9 @@ export const AnalysisResultSchema = z.object({
             category: z.string(),
             suggestedFix: z.string(),
             originBreaks: z.array(z.string()).min(1),
-            resolutionStrategy: z.enum(["suppression", "mitigation", "proposalMitigation", "none"]).optional(),
+            resolutionStrategy: z
+              .enum(["suppression", "mitigation", "proposalMitigation", "none"])
+              .optional(),
             resolutionReason: z.string().min(1).optional(),
           }),
         ),
@@ -60,7 +63,9 @@ const MitigatedChangeSchema = z.object({
   breakingChange: z.string(),
   suggestedFix: z.string(),
   isResolved: z.boolean(),
-  resolutionStrategy: z.enum(["suppression", "mitigation", "proposalMitigation", "none"]).optional(),
+  resolutionStrategy: z
+    .enum(["suppression", "mitigation", "proposalMitigation", "none"])
+    .optional(),
   resolutionReason: z.string().min(1).optional(),
   typespecChangesSummary: z.array(z.string()).optional(),
   resolutionCommitSha: z

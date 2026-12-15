@@ -12,7 +12,7 @@ const DecisionsSchema = z.array(
   z.object({
     typespecProject: z.string(),
     id: z.string(),
-    strategy: z.enum(["suppression", "mitigation", "proposalMitigation", "", "none"]),
+    strategy: z.enum(["suppression", "mitigation", "proposalMitigation", "none"]),
     reason: z.string().min(1),
   }),
 );
@@ -275,9 +275,10 @@ export async function SuppressBreakingChanges({
       if (document.errors.length > 0) throw new Error(`Invalid suppression YAML: ${path}`);
       const suppressions = SuppressionsSchema.parse(document.toJS());
       const packages = suppressions.suppressions[sdkRepository] ?? [];
-      let sdkPackage = packages.find((item) => item.package === project.sdkPackage);
+      const suppressPackageName = project.sdkPackageName ?? project.sdkPackage;
+      let sdkPackage = packages.find((item) => item.package === suppressPackageName);
       if (!sdkPackage) {
-        sdkPackage = { package: project.sdkPackage, "breaking-changes": [] };
+        sdkPackage = { package: suppressPackageName, "breaking-changes": [] };
         packages.push(sdkPackage);
       }
       let changed = false;
@@ -286,7 +287,7 @@ export async function SuppressBreakingChanges({
           if (
             !packages.some(
               (item) =>
-                item.package === project.sdkPackage && item["breaking-changes"].includes(entry),
+                item.package === suppressPackageName && item["breaking-changes"].includes(entry),
             )
           ) {
             sdkPackage["breaking-changes"].push(entry);
