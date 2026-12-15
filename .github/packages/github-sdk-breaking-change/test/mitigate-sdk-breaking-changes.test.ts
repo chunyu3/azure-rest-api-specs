@@ -131,6 +131,28 @@ describe("breaking-change resolution strategies", () => {
     );
   }
 
+  it("classifies findings with an empty CLI tool allowlist", async () => {
+    await selectSuppression();
+    expect(execFileMock).toHaveBeenCalledWith(
+      "copilot",
+      [
+        "--prompt",
+        expect.any(String),
+        "--silent",
+        "--no-ask-user",
+        "--no-auto-update",
+        "--disable-builtin-mcps",
+        "--available-tools",
+      ],
+      { timeout: 300_000 },
+    );
+    expect(core.warning).not.toHaveBeenCalled();
+    const result = AnalysisResultSchema.parse(
+      JSON.parse(await readFile(strategyResultPath, "utf8")),
+    );
+    expect(result.projects[0].breakingChanges[0].resolutionStrategy).toBe("suppression");
+  });
+
   it.each(["stderr", "stdout"])(
     "reports CLI %s instead of the command prompt when strategy execution fails",
     async (stream) => {
