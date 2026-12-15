@@ -76,8 +76,7 @@ export async function resolveBreakingChangeStrategies({
           "--no-ask-user",
           "--no-auto-update",
           "--disable-builtin-mcps",
-          "--deny-tool",
-          "*",
+          "--available-tools",
         ],
         { timeout: 300_000 },
       );
