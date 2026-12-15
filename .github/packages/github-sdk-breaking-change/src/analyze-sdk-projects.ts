@@ -1,5 +1,5 @@
 import { mkdir, realpath, writeFile } from "node:fs/promises";
-import { basename, dirname, join } from "node:path";
+import { basename, dirname, join, relative, sep } from "node:path";
 import {
   parseAzsdkResponse,
   resolveLanguageKey,
@@ -273,9 +273,12 @@ export async function analyzeSdkProjects({
       );
       blocks.push(renderMarkdownDoc(breakingChangeSection, 2));
 
+      const sdkPackageName = sdkLanguage == SdkLanguage.Java ? languageMetadata[0].packageName?.split(":")[1] : languageMetadata[0].packageName;
+
       analyzeResult.projects.push({
         typespecProject: typeSpecProjectPath,
         sdkPackage: packageName,
+        sdkPackageName: sdkPackageName,
         analysisStatus: "success",
         breakingChanges: breakingChanges,
         HasUnsuppressedBreakingChange: breakingChanges.some(

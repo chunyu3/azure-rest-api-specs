@@ -49,6 +49,7 @@ beforeEach(async () => {
       go: [
         {
           emitterName: "@azure-tools/typespec-go",
+          packageName: "sdk/armwidget",
           outputDir: "{output-dir}/sdk/armwidget",
         },
       ],
@@ -119,6 +120,7 @@ describe("analyzeSdkProjects", () => {
         {
           typespecProject: "specification/service/Widget.Service",
           sdkPackage: "armwidget",
+          sdkPackageName: "sdk/armwidget",
           analysisStatus: "success",
           breakingChanges: [],
           HasUnsuppressedBreakingChange: false,
@@ -159,6 +161,117 @@ describe("analyzeSdkProjects", () => {
       join(specificationRepositoryPath, "specification", "service", "Widget.Service"),
     );
   });
+
+  it.each([
+    {
+      sdkLanguage: "Go",
+      sdkRepoName: "azure-sdk-for-go",
+      languageKey: "go",
+      emitterName: "@azure-tools/typespec-go",
+      metadataPackageName: "sdk/resourcemanager/webpubsub/armwebpubsub",
+      expectedPackageName: "sdk/resourcemanager/webpubsub/armwebpubsub",
+    },
+    {
+      sdkLanguage: "Java",
+      sdkRepoName: "azure-sdk-for-java",
+      languageKey: "java",
+      emitterName: "@azure-tools/typespec-java",
+      metadataPackageName: "com.azure.resourcemanager:azure-resourcemanager-webpubsub",
+      expectedPackageName: "azure-resourcemanager-webpubsub",
+    },
+    {
+      sdkLanguage: "JavaScript",
+      sdkRepoName: "azure-sdk-for-js",
+      languageKey: "typescript",
+      emitterName: "@azure-tools/typespec-ts",
+      metadataPackageName: "@azure/arm-webpubsub",
+      expectedPackageName: "@azure/arm-webpubsub",
+    },
+    {
+      sdkLanguage: "Python",
+      sdkRepoName: "azure-sdk-for-python",
+      languageKey: "python",
+      emitterName: "@azure-tools/typespec-python",
+      metadataPackageName: "azure-mgmt-webpubsub",
+      expectedPackageName: "azure-mgmt-webpubsub",
+    },
+    {
+      sdkLanguage: "DotNet",
+      sdkRepoName: "azure-sdk-for-net",
+      languageKey: "csharp",
+      emitterName: "@azure-typespec/http-client-csharp-mgmt",
+      metadataPackageName: "Azure.ResourceManager.WebPubSub",
+      expectedPackageName: "Azure.ResourceManager.WebPubSub",
+    },
+    {
+      sdkLanguage: "Go",
+      sdkRepoName: "azure-sdk-for-go",
+      languageKey: "go",
+      emitterName: "@azure-tools/typespec-go",
+      metadataPackageName: undefined,
+      expectedPackageName: undefined,
+    },
+    {
+      sdkLanguage: "Java",
+      sdkRepoName: "azure-sdk-for-java",
+      languageKey: "java",
+      emitterName: "@azure-tools/typespec-java",
+      metadataPackageName: undefined,
+      expectedPackageName: undefined,
+    },
+  ])(
+    "records $sdkLanguage metadata package name $metadataPackageName",
+    async ({
+      sdkLanguage,
+      sdkRepoName,
+      languageKey,
+      emitterName,
+      metadataPackageName,
+      expectedPackageName,
+    }) => {
+      generateTypeSpecMetadataMock.mockResolvedValueOnce({
+        emitterVersion: "1.0.0",
+        generatedAt: "2026-10-08T00:00:00Z",
+        typespec: { namespace: "Widget.Service", type: "management" },
+        languages: {
+          [languageKey]: [
+            {
+              emitterName,
+              packageName: metadataPackageName,
+              outputDir: "{output-dir}/sdk/service/generated",
+            },
+          ],
+        },
+      });
+      await analyzeSdkProjects({
+        core,
+        localSdkRepositoryPath: sdkRepositoryPath,
+        specificationRepositoryPath,
+        typeSpecConfigPaths: ["specification/service/Widget.Service/tspconfig.yaml"],
+        pullNumber: 42,
+        sdkLanguage,
+        sdkRepoName,
+        analyzedSha: "a".repeat(40),
+        workflowUrl: "https://github.com/owner/repo/actions/runs/123",
+        resultFilePath,
+        azureSdkCliPath,
+      });
+
+      const artifact = AnalysisResultSchema.parse(
+        JSON.parse(await readFile(resultFilePath, "utf8")),
+      );
+      expect(artifact.projects[0]).toMatchObject({
+        sdkPackage: "generated",
+        analysisStatus: "success",
+      });
+      if (expectedPackageName === undefined) {
+        expect(artifact.projects[0]).not.toHaveProperty("sdkPackageName");
+      } else {
+        expect(artifact.projects[0].sdkPackageName).toBe(expectedPackageName);
+      }
+      expect(core.setFailed).not.toHaveBeenCalled();
+    },
+  );
 
   it("forwards enabled output to the breaking-change detection command", async () => {
     await analyzeSdkProjects({
